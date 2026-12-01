@@ -1,0 +1,75 @@
+{
+  "info": {
+    "name": "Employee API",
+    "description": "Functional and error examples for the Employee API technical assessment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      { "key": "username", "value": "{{username}}", "type": "string" },
+      { "key": "password", "value": "{{password}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "username", "value": "apiuser" },
+    { "key": "password", "value": "change-me" },
+    { "key": "employeeId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health (public)",
+      "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/actuator/health" }
+    },
+    {
+      "name": "Create one employee",
+      "event": [{
+        "listen": "test",
+        "script": { "exec": [
+          "pm.test('Created', () => pm.response.to.have.status(201));",
+          "const body = pm.response.json();",
+          "if (body.length) pm.collectionVariables.set('employeeId', body[0].id);"
+        ] }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Correlation-ID", "value": "postman-create-001" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Ana\",\n  \"middleName\": \"Sofia\",\n  \"paternalLastName\": \"Lopez\",\n  \"maternalLastName\": \"Diaz\",\n  \"age\": 30,\n  \"sex\": \"FEMALE\",\n  \"birthDate\": \"01-12-1996\",\n  \"position\": \"Backend Developer\",\n  \"active\": true\n}"
+        },
+        "url": "{{baseUrl}}/employees"
+      }
+    },
+    {
+      "name": "Create employee batch",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "[\n  {\"firstName\":\"Ana\",\"paternalLastName\":\"Lopez\",\"age\":30,\"sex\":\"FEMALE\",\"birthDate\":\"01-12-1996\",\"position\":\"Backend Developer\"},\n  {\"firstName\":\"Luis\",\"paternalLastName\":\"Perez\",\"age\":35,\"sex\":\"MALE\",\"birthDate\":\"01-12-1991\",\"position\":\"DevOps Engineer\"}\n]"
+        },
+        "url": "{{baseUrl}}/employees"
+      }
+    },
+    { "name": "List employees", "request": { "method": "GET", "url": "{{baseUrl}}/employees" } },
+    { "name": "Get employee", "request": { "method": "GET", "url": "{{baseUrl}}/employees/{{employeeId}}" } },
+    { "name": "Search by name", "request": { "method": "GET", "url": "{{baseUrl}}/employees/search?name=Ana" } },
+    {
+      "name": "Update employee",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"position\": \"Senior Backend Developer\",\n  \"active\": true\n}" },
+        "url": "{{baseUrl}}/employees/{{employeeId}}"
+      }
+    },
+    { "name": "Delete employee", "request": { "method": "DELETE", "url": "{{baseUrl}}/employees/{{employeeId}}" } },
+    { "name": "Unauthorized example", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/employees" } }
+  ]
+}
